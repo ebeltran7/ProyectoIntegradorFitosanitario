@@ -40,7 +40,7 @@ public class UsuarioDAO {
             stmt.setString(2, usuario.getPasswordHash());
             stmt.setString(3, usuario.getRol());
             stmt.setString(4, usuario.getEmail());
-            stmt.setBoolean(5, usuario.getActivo());
+            stmt.setInt(5, usuario.getActivo() ? 1 : 0);
             
             int filasAfectadas = stmt.executeUpdate();
             
@@ -133,7 +133,7 @@ public class UsuarioDAO {
         String sql = """
             SELECT id, username, password_hash, rol, email, activo, fecha_creacion
             FROM usuarios
-            WHERE username = ? AND password_hash = ? AND activo = true
+            WHERE username = ? AND password_hash = ? AND activo = 1
             """;
         
         try (Connection conn = DatabaseConnection.getConnection();
@@ -242,7 +242,7 @@ public class UsuarioDAO {
             stmt.setString(2, usuario.getPasswordHash());
             stmt.setString(3, usuario.getRol());
             stmt.setString(4, usuario.getEmail());
-            stmt.setBoolean(5, usuario.getActivo());
+            stmt.setInt(5, usuario.getActivo() ? 1 : 0);
             stmt.setObject(6, usuario.getId());
             
             int filasAfectadas = stmt.executeUpdate();
@@ -307,7 +307,7 @@ public class UsuarioDAO {
         String passwordHash = rs.getString("password_hash");
         String rol = rs.getString("rol");
         String email = rs.getString("email");
-        Boolean activo = rs.getBoolean("activo");
+        Boolean activo = rs.getInt("activo") == 1;
         LocalDateTime fechaCreacion = rs.getTimestamp("fecha_creacion").toLocalDateTime();
         
         return new Usuario(id, username, passwordHash, rol, email, activo, fechaCreacion);

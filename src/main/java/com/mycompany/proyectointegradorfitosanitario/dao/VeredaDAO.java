@@ -70,19 +70,20 @@ public class VeredaDAO {
 }
 
     public Integer insertar(Vereda vereda) {
-        String sql = "INSERT INTO veredas (nombre, municipio_id) VALUES (?, ?) RETURNING id";
+        String sql = "BEGIN INSERT INTO veredas (nombre, municipio_id) VALUES (?, ?) RETURNING id INTO ?; END;";
 
         try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
+             CallableStatement stmt = conn.prepareCall(sql)) {
 
             stmt.setString(1, vereda.getNombre());
             stmt.setInt(2, vereda.getMunicipioId());
-            ResultSet rs = stmt.executeQuery();
+            stmt.registerOutParameter(3, Types.INTEGER);
 
-            if (rs.next()) {
-                System.out.println("✅ Vereda creada: " + vereda.getNombre());
-                return rs.getInt("id");
-            }
+            stmt.executeUpdate();
+
+            int idGenerado = stmt.getInt(3);
+            System.out.println("✅ Vereda creada con ID: " + idGenerado + " - Nombre: " + vereda.getNombre());
+            return idGenerado;
 
         } catch (SQLException e) {
             System.err.println("❌ Error al crear vereda: " + e.getMessage());
@@ -90,6 +91,7 @@ public class VeredaDAO {
 
         return null;
     }
+
 
 
 }
